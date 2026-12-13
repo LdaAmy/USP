@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>e-Card</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Ícone padrão do navegador -->
+    <link rel="icon" type="image/png" href="/img/logo1.png">
+
+    <!-- Ícone para iPhone / iPad (Safari) -->
+    <link rel="apple-touch-icon" href="/img/logo1.png">
+
+    <!-- Manifesto usado pelo Android (Chrome e outros) -->
+    <link rel="manifest" href="/manifest.json">
+</head>
+
+<body>
+    <div class="phone">
+        <header class="toolbar"><span>e-Card</span><span class="actions" aria-hidden="true">▥ ⋮</span></header>
+        <main>
+            <section class="login-panel" id="loginPanel" aria-labelledby="loginTitle">
+                <img class="logo" src="downloads/logo.svg" alt="Logo da USP">
+                <h1 id="loginTitle">Acessar e-Card</h1>
+                <form id="loginForm">
+                    <label for="studentNumber">Número USP</label>
+                    <input id="studentNumber" name="studentNumber" inputmode="numeric" autocomplete="off" maxlength="8"
+                        pattern="\d{8}" placeholder="Ex.: 80427136" required>
+                    <label for="password">Senha</label>
+                    <input id="password" name="password" type="password" autocomplete="off"
+                        placeholder="Qualquer senha">
+                    <p class="login-error" id="loginError" role="alert" hidden>Número não encontrado.</p>
+                    <button class="submit-button" type="submit">Entrar</button>
+                </form>
+            </section>
+
+            <section class="student-card" id="studentCard" hidden aria-live="polite">
+                <img class="logo" src="downloads/logo.svg" alt="Logo da USP">
+                <div class="role">ALUNO</div>
+                <img class="avatar" id="studentPhoto" src="" alt="Foto ilustrativa do perfil">
+                <p class="name" id="studentName">
+                <p class="number" id="studentNumberDisplay"></p>
+                <p class="faculty" id="studentFaculty"></p>
+                <p class="degree">GRADUAÇÃO</p>
+                <img class="qr" src="downloads/qr-demo.svg" alt="QR de demonstração sem validade">
+                <p class="expiry">Código QR expira em 02/03/2030</p>
+            </section>
+        </main>
+    </div>
+    <script>
+        const profiles = {
+            "80427136": { name: "Max Emiliano Veiga", faculty: "Faculdade de Direito", photo: "downloads/fotoMax.png" },
+            "80741508": { name: "Gabriel Osvaldo Domingos", faculty: "Escola Politécnica", photo: "downloads/fotoGabriel.png" },
+            "80183042": { name: "Moises Silva Souza", faculty: "Instituto de Biociências", photo: "downloads/fotoMoises.png" },
+            "80820619": { name: "Mateus Nogueira", faculty: "Escola de Comunicações e Artes", photo: "downloads/fotoMateus.png" }
+        };
+        const loginPanel = document.getElementById("loginPanel");
+        const studentCard = document.getElementById("studentCard");
+        const studentNumberInput = document.getElementById("studentNumber");
+        const loginError = document.getElementById("loginError");
+        document.querySelectorAll(".profile-list button").forEach(button => {
+            button.addEventListener("click", () => {
+                studentNumberInput.value = button.dataset.id;
+                studentNumberInput.focus();
+            });
+        });
+        document.getElementById("loginForm").addEventListener("submit", event => {
+            event.preventDefault();
+            const profile = profiles[studentNumberInput.value];
+            if (!profile) {
+                loginError.hidden = false;
+                return;
+            }
+            loginError.hidden = true;
+            document.getElementById("studentName").textContent = profile.name;
+            document.getElementById("studentNumberDisplay").textContent = studentNumberInput.value;
+            document.getElementById("studentFaculty").textContent = profile.faculty;
+            const photo = document.getElementById("studentPhoto");
+            photo.hidden = false;
+            photo.src = profile.photo;
+            photo.onerror = () => { photo.hidden = true; };
+            loginPanel.hidden = true;
+            studentCard.hidden = false;
+            window.scrollTo(0, 0);
+        });
+    </script>
+</body>
+
+</html>
