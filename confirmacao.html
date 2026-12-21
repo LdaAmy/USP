@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Consulta de cadastro · Demonstração</title>
+    <link rel="icon" href="downloads/logo1.png">
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 18px; min-height: 100dvh; display: grid; place-items: center;
+               background: #fff3db; font: 17px/1.35 Arial, sans-serif; color: #20252b; }
+        main { width: min(100%, 410px); background: white; border-radius: 18px; overflow: hidden;
+               text-align: center; box-shadow: 0 8px 32px #673f001a; }
+        header { padding: 12px; background: #ffac29; font-weight: bold; }
+        .logo { width: 130px; display: block; margin: 22px auto; }
+        h1 { font-size: 21px; margin: 18px; }
+        .found { color: #126143; }
+        #photo { width: min(42vw, 22vh, 170px); aspect-ratio: 3/4; object-fit: cover; border-radius: 10px; }
+        h2 { font-size: 21px; margin: 12px 16px 4px; }
+        p { margin: 0 14px 22px; }
+        footer { border-top: 1px solid #eee; padding: 16px; color: #545454; font-size: 15px; }
+    </style>
+</head>
+<body>
+    <main>
+        <header>Demonstração sem validade oficial</header>
+        <img class="logo" src="downloads/logo.svg" alt="USP">
+        <h1 id="status">Cadastro não encontrado</h1>
+        <section hidden>
+            <img id="photo" hidden alt="Foto do perfil">
+            <p id="missing">Foto indisponível</p>
+            <h2></h2>
+            <p id="number"></p>
+        </section>
+        <footer>Esta consulta usa apenas os dados deste site. Não comprova identidade nem vínculo com a USP.</footer>
+    </main>
+    <script src="profiles.js"></script>
+    <script>
+        function showProfile() {
+            const entry = Object.entries(profiles).find(([, profile]) => profile.key === location.hash.slice(1));
+            const status = document.querySelector("h1");
+            document.querySelector("section").hidden = !entry;
+            status.classList.toggle("found", !!entry);
+            status.textContent = entry ? "Cadastro confirmado neste site" : "Cadastro não encontrado";
+            if (!entry) return;
+            const [number, profile] = entry;
+            document.querySelector("h2").textContent = profile.name;
+            document.getElementById("number").textContent = "Número " + number;
+            const photo = document.getElementById("photo");
+            const missing = document.getElementById("missing");
+            photo.hidden = true;
+            missing.hidden = false;
+            photo.onload = () => { photo.hidden = false; missing.hidden = true; };
+            if (profile.photo) photo.src = profile.photo;
+            else photo.removeAttribute("src");
+        }
+        showProfile();
+        window.addEventListener("hashchange", showProfile);
+    </script>
+</body>
+</html>

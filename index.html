@@ -39,22 +39,18 @@
                 <img class="logo" src="downloads/logo.svg" alt="Logo da USP">
                 <div class="role">ALUNO</div>
                 <img class="avatar" id="studentPhoto" src="" alt="Foto ilustrativa do perfil">
-                <p class="name" id="studentName">
+                <p class="name" id="studentName"></p>
                 <p class="number" id="studentNumberDisplay"></p>
                 <p class="faculty" id="studentFaculty"></p>
                 <p class="degree">GRADUAÇÃO</p>
-                <img class="qr" src="downloads/qr-demo.svg" alt="QR de demonstração sem validade">
-                <p class="expiry">Código QR expira em 02/03/2030</p>
+                <img class="qr" id="profileQR" alt="Abrir cadastro de demonstração">
+                <p class="expiry">Demonstração sem validade oficial</p>
             </section>
         </main>
     </div>
+    <script src="profiles.js"></script>
+    <script src="qrcode.js"></script>
     <script>
-        const profiles = {
-            "80427136": { name: "Max Emiliano Veiga", faculty: "Faculdade de Direito", photo: "downloads/fotomax.png" },
-            "80741508": { name: "Gabriel Osvaldo Domingos", faculty: "Escola Politécnica", photo: "downloads/fotogabriel.png" },
-            "80183042": { name: "Moises Silva Souza", faculty: "Instituto de Biociências", photo: "downloads/fotomoises.png" },
-            "80820619": { name: "Mateus Nogueira", faculty: "Escola de Comunicações e Artes", photo: "downloads/fotomateus.png" }
-        };
         const loginPanel = document.getElementById("loginPanel");
         const studentCard = document.getElementById("studentCard");
         const studentNumberInput = document.getElementById("studentNumber");
@@ -77,9 +73,16 @@
             document.getElementById("studentNumberDisplay").textContent = studentNumberInput.value;
             document.getElementById("studentFaculty").textContent = profile.faculty;
             const photo = document.getElementById("studentPhoto");
-            photo.hidden = false;
-            photo.src = profile.photo;
+            const url = new URL("confirmacao.html", location.href);
+            url.hash = profile.key;
+            const qr = qrcode(0, "M");
+            qr.addData(url.href);
+            qr.make();
+            document.getElementById("profileQR").src =
+                "data:image/svg+xml;charset=utf-8," + encodeURIComponent(qr.createSvgTag(8, 32));
+            photo.hidden = !profile.photo;
             photo.onerror = () => { photo.hidden = true; };
+            if (profile.photo) photo.src = profile.photo;
             loginPanel.hidden = true;
             document.activeElement?.blur();
             document.body.classList.add('card-open');
