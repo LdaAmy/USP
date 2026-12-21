@@ -81,6 +81,8 @@
             photo.src = profile.photo;
             photo.onerror = () => { photo.hidden = true; };
             loginPanel.hidden = true;
+            document.activeElement?.blur();
+            document.body.classList.add('card-open');
             studentCard.hidden = false;
             window.scrollTo(0, 0);
         });
